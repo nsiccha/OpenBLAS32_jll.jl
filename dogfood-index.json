@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "prepared_at": "2026-12-12T21:39:34Z",
+  "line": {
+    "repo": "nsiccha/OpenBLAS32_jll.jl",
+    "ref": "dogfood",
+    "sha": "e02d88b4926ef56c9ba4b1b5c9fcca412908f506"
+  },
+  "upstream": {
+    "repo": "JuliaBinaryWrappers/OpenBLAS32_jll.jl",
+    "ref": "main",
+    "sha": "4e192e8201a25e0f832ccc4b7cb6e2c01d279a26"
+  },
+  "problems": [
+    {
+      "id": "julia-1105",
+      "title": "Forward 32-bit BLAS calls on Julia 1.10.5 and later",
+      "summary": "The 0.3.34 wrapper excludes compatible Julia 1.10 releases. The corrected lower bound follows the bundled libblastrampoline 5.11 requirement.",
+      "role": "fix",
+      "upstream_refs": [],
+      "draft": {
+        "title": "[OpenBLAS32] `julia_compat=\"1.11\"` keeps current builds off the Julia 1.10 LTS, although 0.3.34 works there",
+        "body": "The recipes for `OpenBLAS32` from 0.3.25 on, and for `OpenBLASConsistentFPCSR` from 0.3.30 on, pass `julia_compat=\"1.11\"`. The newest `OpenBLAS32_jll` that Julia 1.10 can install is therefore 0.3.24, and a JLL that asks for a newer OpenBLAS32 cannot be installed on 1.10 at all. #14903 worked around this for `YAC_jll` by relaxing its OpenBLAS32 bound.\n\n### What was checked\n\nWith only the wrapper's `julia` bound lowered, `OpenBLAS32_jll` 0.3.34 on Julia 1.10.12, `x86_64-linux-gnu`:\n\n- the artifact loads and reports an LP64 build (`openblas_get_config` has no `USE64BITINT`);\n- after the wrapper's own `__init__`, `lbt_get_forward(\"dgemm_\", :lp64)` points at the `dgemm_` of this library, and the ILP64 forward that Julia set up is unchanged;\n- a `dgemm_` call through libblastrampoline's LP64 symbol and an ordinary `a * b` both give the right product.\n\nThe recipe also declares `libblastrampoline_jll` compat `5.11.0`. Julia 1.10.5 and later ship libblastrampoline 5.11.0; 1.10.0 to 1.10.4 ship 5.8.0. So the lowest Julia that satisfies the existing dependency bound is 1.10.5.\n\n`OpenBLASConsistentFPCSR_jll` 0.3.34 has no libblastrampoline dependency. With its bound lowered to 1.10 the wrapper precompiles and loads on Julia 1.10.12; nothing more was tested for it.\n\n### Question\n\nIs the 1.11 floor there for a reason that does not show up in a load-and-forward test, for example another platform or a compiler runtime library? If not, could the current recipes use `julia_compat=\"1.10.5\"` for OpenBLAS32 and `\"1.10\"` for OpenBLASConsistentFPCSR, so that the LTS gets current builds?\n\nOnly Linux x86_64 was tried. The two wrapper changes and the test are on the `dogfood` branches of [nsiccha/OpenBLAS32_jll.jl](https://github.com/nsiccha/OpenBLAS32_jll.jl/tree/dogfood) and [nsiccha/OpenBLASConsistentFPCSR_jll.jl](https://github.com/nsiccha/OpenBLASConsistentFPCSR_jll.jl/tree/dogfood).\n",
+        "prepared_at": "2026-12-12T21:13:22Z"
+      },
+      "fix": {
+        "originals": [
+          "9bf1a78db2111359326b3f624a36eb0c5067ade8",
+          "e02d88b4926ef56c9ba4b1b5c9fcca412908f506"
+        ],
+        "commits": [],
+        "why_together": "The forwarding test and Julia patch floor protect the same library interface."
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "e02d88b4926ef56c9ba4b1b5c9fcca412908f506",
+          "tests": [
+            "test/runtests.jl"
+          ],
+          "result": "passed",
+          "detail": "All seven BLAS forwarding checks passed. Tested with a patched Julia 1.10.12 build.",
+          "julia": "1.10.12"
+        }
+      ]
+    }
+  ]
+}
