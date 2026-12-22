@@ -28,5 +28,7 @@ using OpenBLAS32_jll
            Ptr{Cdouble}, Ref{Cint}, Ptr{Cdouble}, Ref{Cint}, Ref{Cdouble}, Ptr{Cdouble}, Ref{Cint}),
           'N', 'N', 2, 2, 2, 1.0, a, 2, b, 2, 0.0, c, 2)
     @test c == expected
-    @test a * b == expected
+    # Call gemm explicitly for the ILP64 provider: `a * b` on 2x2 matrices uses
+    # Julia's own matmul2x2! and never reaches BLAS.
+    @test BLAS.gemm('N', 'N', a, b) == expected
 end
