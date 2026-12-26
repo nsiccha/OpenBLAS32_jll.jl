@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "prepared_at": "2026-12-12T21:39:34Z",
+  "prepared_at": "2026-12-26T19:19:45Z",
   "line": {
     "repo": "nsiccha/OpenBLAS32_jll.jl",
     "ref": "dogfood",
-    "sha": "e02d88b4926ef56c9ba4b1b5c9fcca412908f506"
+    "sha": "74e040c27b6fcc1b0ae0e0dea1112e22222912b9"
   },
   "upstream": {
     "repo": "JuliaBinaryWrappers/OpenBLAS32_jll.jl",
@@ -26,10 +26,11 @@
       "fix": {
         "originals": [
           "9bf1a78db2111359326b3f624a36eb0c5067ade8",
-          "e02d88b4926ef56c9ba4b1b5c9fcca412908f506"
+          "e02d88b4926ef56c9ba4b1b5c9fcca412908f506",
+          "74e040c27b6fcc1b0ae0e0dea1112e22222912b9"
         ],
         "commits": [],
-        "why_together": "The forwarding test and Julia patch floor protect the same library interface."
+        "why_together": "The compatibility change admits Julia 1.10.5 and later. The follow-up makes the regression exercise BLAS even for small matrices."
       },
       "depends_on": [],
       "requires": [],
@@ -42,6 +43,14 @@
           "result": "passed",
           "detail": "All seven BLAS forwarding checks passed. Tested with a patched Julia 1.10.12 build.",
           "julia": "1.10.12"
+        },
+        {
+          "base": "74e040c27b6fcc1b0ae0e0dea1112e22222912b9",
+          "tests": [
+            "test/runtests.jl"
+          ],
+          "result": "passed",
+          "detail": "Both LP64 and ILP64 multiplication passed. The original ILP64 forwarding pointer was preserved."
         }
       ]
     }
